@@ -6,6 +6,7 @@ import (
 	"github.com/banking-superapp/rm-service/model"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type RMProfileRepo interface {
@@ -43,7 +44,7 @@ func (r *rmProfileRepo) Upsert(ctx context.Context, rm *model.RMProfile) error {
 	_, err := r.col.UpdateOne(ctx,
 		bson.M{"user_id": rm.UserID},
 		bson.M{"$set": rm},
-		&mongo.UpdateOptions{Upsert: boolPtr(true)},
+		options.UpdateOne().SetUpsert(true),
 	)
 	return err
 }
@@ -71,5 +72,3 @@ func (r *interactionRepo) Create(ctx context.Context, i *model.Interaction) erro
 	_, err := r.col.InsertOne(ctx, i)
 	return err
 }
-
-func boolPtr(b bool) *bool { return &b }
